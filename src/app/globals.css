@@ -1,26 +1,410 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+/* 导入FontAwesome */
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+/* Apple SF 灰度系统 - 使用HSL色彩格式 */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* 核心基础色彩 */
+  --background: 0 0% 100%;        /* 纯白 - 终极画布 */
+  --foreground: 0 0% 9%;          /* 深炭灰 - 最佳可读性 */
+  --muted: 0 0% 96%;              /* 超浅灰 - 微妙背景 */
+  --muted-foreground: 0 0% 45%;   /* 中灰 - 次要文本 */
+  
+  /* 语义化色彩 */
+  --accent: 211 100% 50%;         /* Apple 蓝 - 主要交互色 */
+  --accent-foreground: 0 0% 100%; /* 蓝色上的白字 */
+  --border: 0 0% 91%;             /* 细线边框 - 几乎不可见 */
+  --ring: 211 100% 50%;           /* 焦点状态 */
+  
+  /* 语义化状态色彩 */
+  --success: 142 76% 36%;         /* 绿色成功 */
+  --error: 0 84% 60%;             /* 红色错误 */
+  --warning: 38 92% 50%;          /* 橙色警告 */
+  
+  /* 空间单位 - 基于8px网格系统 */
+  --space-xs: 4px;    /* 0.5 单位 */
+  --space-sm: 8px;    /* 1 单位 */
+  --space-md: 16px;   /* 2 单位 */
+  --space-lg: 24px;   /* 3 单位 */
+  --space-xl: 32px;   /* 4 单位 */
+  --space-2xl: 48px;  /* 6 单位 */
+  --space-3xl: 64px;  /* 8 单位 */
+  --space-4xl: 96px;  /* 12 单位 */
+  
+  /* iOS 缓动函数 */
+  --ease-in-out: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* 深色模式支持 */
+.dark {
+  --background: 0 0% 8%;          /* Apple 深灰，非纯黑 */
+  --foreground: 0 0% 95%;         /* 柔和白色 */
+  --muted: 0 0% 12%;              /* 微妙深色背景 */
+  --muted-foreground: 0 0% 70%;   /* 舒适阅读灰 */
+  --accent: 211 100% 65%;         /* 深色模式 Apple 蓝 */
+  --border: 0 0% 20%;             /* 微妙深色边框 */
+  --ring: 211 100% 65%;           /* 深色模式焦点状态 */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* 深色模式下的玻璃态效果 */
+.dark .glass,
+.dark .glass-card {
+  background: rgba(20, 20, 20, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+}
+
+.dark .glass:hover,
+.dark .glass-card:hover {
+  box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.4);
+}
+
+.dark .glass-button {
+  background: rgba(20, 20, 20, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: hsl(var(--foreground));
+}
+
+.dark .glass-button:hover {
+  background: hsl(var(--muted));
+  box-shadow: 0 2px 8px 0 rgb(0 0 0 / 0.3);
+}
+
+/* 移动端优化 - Apple HIG 标准 */
+@media (max-width: 768px) {
+  /* 44px 最小触摸目标 */
+  .glass-button,
+  .glass-button-primary,
+  .glass-button-secondary,
+  button,
+  [type="button"],
+  [type="reset"],
+  [type="submit"] {
+    min-height: 44px;
+    padding: 12px 16px;
+  }
+  
+  /* 移动端空间压缩 */
+  .space-apple-lg { padding: var(--space-md); }
+  .space-apple-xl { padding: var(--space-lg); }
+  .space-apple-2xl { padding: var(--space-xl); }
+  
+  /* 移动端网格调整 */
+  .grid-apple {
+    gap: var(--space-md);
+    grid-template-columns: 1fr;
+  }
+  
+  /* 移动端卡片内边距调整 */
+  .glass-card {
+    padding: var(--space-lg);
+  }
+  
+  /* 移动端字体大小微调 */
+  .text-apple-display {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+  }
+  
+  .text-apple-headline {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
   }
 }
 
+/* 触摸反馈优化 */
+@media (hover: none) and (pointer: coarse) {
+  .glass-button,
+  .glass-card {
+    transition: none;
+  }
+  
+  .glass-button:active,
+  .glass-card:active {
+    transform: scale(0.98);
+  }
+}
+
+/* 基础样式设置 */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Inter', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* 移除默认的聚焦轮廓，使用自定义样式 */
+*:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* 核心动画关键帧 */
+@keyframes apple-fade-in {
+  from { 
+    opacity: 0; 
+    transform: translateY(8px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes apple-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes apple-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes apple-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* 支持减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 布局系统 - 响应式容器 */
+.container-apple {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* 移动端优化容器 */
+@media (max-width: 768px) {
+  .container-apple {
+    padding: 0 16px;
+  }
+}
+
+/* 网格系统 */
+.grid-apple {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+/* 区块交替背景 */
+.bg-apple-section-primary {
+  background: hsl(var(--background));
+}
+
+.bg-apple-section-secondary {
+  background: hsl(var(--muted));
+}
+
+/* 间距工具类 */
+.space-apple-xs { padding: var(--space-xs); }
+.space-apple-sm { padding: var(--space-sm); }
+.space-apple-md { padding: var(--space-md); }
+.space-apple-lg { padding: var(--space-lg); }
+.space-apple-xl { padding: var(--space-xl); }
+.space-apple-2xl { padding: var(--space-2xl); }
+
+/* 水平间距工具类 */
+.space-x-apple-xs { padding-left: var(--space-xs); padding-right: var(--space-xs); }
+.space-x-apple-sm { padding-left: var(--space-sm); padding-right: var(--space-sm); }
+.space-x-apple-md { padding-left: var(--space-md); padding-right: var(--space-md); }
+.space-x-apple-lg { padding-left: var(--space-lg); padding-right: var(--space-lg); }
+.space-x-apple-xl { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+
+/* 垂直间距工具类 */
+.space-y-apple-xs { padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+.space-y-apple-sm { padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.space-y-apple-md { padding-top: var(--space-md); padding-bottom: var(--space-md); }
+.space-y-apple-lg { padding-top: var(--space-lg); padding-bottom: var(--space-lg); }
+.space-y-apple-xl { padding-top: var(--space-xl); padding-bottom: var(--space-xl); }
+
+/* Apple 风格字体系统 */
+@layer utilities {
+  /* Display 字体 - 最大标题 */
+  .text-apple-display {
+    font-size: clamp(2.25rem, 5vw, 5rem);    /* 36px - 80px */
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.025em;                 /* Apple 紧凑字距 */
+  }
+  
+  /* Headline 字体 - 大标题 */
+  .text-apple-headline {
+    font-size: clamp(1.75rem, 4vw, 3rem);    /* 28px - 48px */
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  
+  /* Title 字体 - 标题 */
+  .text-apple-title {
+    font-size: clamp(1.125rem, 2.5vw, 1.5rem); /* 18px - 24px */
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  
+  /* Body 字体 - 正文 */
+  .text-apple-body {
+    font-size: clamp(0.875rem, 2vw, 1.125rem); /* 14px - 18px */
+    font-weight: 400;
+    line-height: 1.5;                         /* 舒适阅读行高 */
+  }
+  
+  /* Caption 字体 - 说明文字 */
+  .text-apple-caption {
+    font-size: clamp(0.75rem, 1.5vw, 0.875rem); /* 12px - 14px */
+    font-weight: 400;
+    line-height: 1.4;
+    color: hsl(var(--muted-foreground));
+  }
+  
+  /* 玻璃态设计 - 核心效果 */
+  .glass {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    transition: all 0.3s var(--ease-in-out);
+  }
+  
+  .glass:hover {
+    box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.08);
+    transform: translateY(-0.5px);
+  }
+  
+  /* 卡片变体 */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    padding: var(--space-xl);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    transition: all 0.3s var(--ease-in-out);
+  }
+  
+  .glass-card:hover {
+    box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.08);
+    transform: translateY(-0.5px);
+  }
+  
+  /* 按钮变体 */
+  .glass-button {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.2s var(--ease-in-out);
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  
+  .glass-button:hover {
+    transform: translateY(-0.5px);
+    background: hsl(var(--muted));
+    box-shadow: 0 2px 8px 0 rgb(0 0 0 / 0.06);
+  }
+  
+  /* 主要按钮 */
+  .glass-button-primary {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+    border: 1px solid hsl(var(--accent));
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.2s var(--ease-in-out);
+    font-weight: 500;
+  }
+  
+  .glass-button-primary:hover {
+    background: hsl(var(--accent) / 0.9);
+    transform: translateY(-0.5px);
+    box-shadow: 0 4px 12px 0 hsl(var(--accent) / 0.3);
+  }
+  
+  /* 次要按钮 */
+  .glass-button-secondary {
+    background: transparent;
+    color: hsl(var(--accent));
+    border: 1px solid hsl(var(--accent));
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.2s var(--ease-in-out);
+    font-weight: 500;
+  }
+  
+  .glass-button-secondary:hover {
+    background: hsl(var(--accent) / 0.05);
+    transform: translateY(-0.5px);
+  }
+  
+  /* 动画类 */
+  .animate-apple-fade-in {
+    animation: apple-fade-in 0.6s var(--ease-out) forwards;
+  }
+  
+  .animate-apple-scale-in {
+    animation: apple-scale-in 0.4s var(--ease-out) forwards;
+  }
+  
+  .animate-apple-bounce {
+    animation: apple-bounce 1s var(--ease-in-out) infinite;
+  }
+  
+  .animate-apple-pulse {
+    animation: apple-pulse 2s var(--ease-in-out) infinite;
+  }
+  
+  /* 延迟动画类 - 用于渐进式显示 */
+  .animate-delay-100 {
+    animation-delay: 0.1s;
+  }
+  
+  .animate-delay-200 {
+    animation-delay: 0.2s;
+  }
+  
+  .animate-delay-300 {
+    animation-delay: 0.3s;
+  }
+  
+  .animate-delay-400 {
+    animation-delay: 0.4s;
+  }
+  
+  .animate-delay-500 {
+    animation-delay: 0.5s;
+  }
 }
